@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.mapper.UserMapper">
+
+  <resultMap id="UserResultMap" type="com.example.demo.model.User">
+    <id property="id" column="id"/>
+    <result property="name" column="name"/>
+    <result property="email" column="email"/>
+  </resultMap>
+
+  <select id="findAll" resultMap="UserResultMap">
+    SELECT id, name, email,password,info1,info2,info3,info4,info5 FROM users
+  </select>
+
+  <select id="findById" parameterType="int" resultMap="UserResultMap">
+    SELECT id, name, email,password,info1,info2,info3,info4,info5 FROM users WHERE id = #{id}
+  </select>
+
+  <select id="findByName" parameterType="String" resultMap="UserResultMap">
+    SELECT id, name, email,password,info1,info2,info3,info4,info5 FROM users WHERE id = #{name}
+  </select>
+
+  <insert id="insert" parameterType="com.example.demo.model.User" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO users (name, email) VALUES (#{name}, #{email})
+  </insert>
+
+</mapper>

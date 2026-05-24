@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录</title>
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<body>
+<h2>系统登录</h2>
+<div>
+    账号：<input type="text" id="username" ><br><br>
+    密码：<input type="password" id="password" ><br><br>
+    <button onclick="login()">用户登录JS</button>
+    <button onclick="loginTemp()">游客登录</button>
+    <p id="msg"></p>
+</div>
+
+<script>
+    function login() {
+        let username = document.getElementById("username").value;
+        let password = document.getElementById("password").value;
+
+        alert("login request");
+        fetch("http://localhost:8080/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: username,
+                password: password
+            })
+        })
+            .then(async res => {
+                console.log("status:", res.status);
+                console.log("content-type:", res.headers.get("content-type"));
+                const text = await res.text();
+                console.log("raw response text:", text);
+                try {
+                    // 如果服务器返回空字符串，这里会抛异常
+                    const json = text ? JSON.parse(text) : null;
+                    return json;
+                } catch (e) {
+                    console.error("解析 JSON 出错:", e);
+                    // 显示服务器返回的原始内容，方便排查
+                    document.getElementById("msg").innerText = "服务器返回非 JSON: " + text;
+                    throw e; // 中断后续 then，进入 catch
+                }
+            })
+            .then(data => {
+               if (data.id !==null ) {
+                    alert("login successful");
+                    document.getElementById("msg").innerText = "登录成功！";
+                    location.href = "index.html"; // 跳首页
+                } else {
+                    alert("login failed" + data.msg);
+                    document.getElementById("msg").innerText = data.msg;
+                }
+            });
+    }
+    function loginTemp(){
+        location.href = "index.html"; // 跳首页
+    }
+</script>
+</body>
+</html>
